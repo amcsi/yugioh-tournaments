@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\RecordVisitController;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -22,3 +23,5 @@ Route::get('/tournaments', function (Request $request) {
 
     return $storage->response($path)->setLastModified(CarbonImmutable::createFromTimestamp($lastModified));
 });
+
+Route::post('/visits', RecordVisitController::class)->middleware('throttle:30,1');
