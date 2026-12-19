@@ -1,0 +1,6 @@
+#!/bin/bash
+# Wipes the test database from .env.testing and reruns all migrations.
+# Only needed when migrations changed; tests themselves never migrate.
+set -e
+cd "$(dirname "$0")/.."
+php artisan test-db:setup --env=testing

@@ -49,3 +49,4 @@ dist-ssr
 Homestead.json
 Homestead.yaml
 Thumbs.db
+.env.testing
