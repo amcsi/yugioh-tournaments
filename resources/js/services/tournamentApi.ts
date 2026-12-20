@@ -1,4 +1,5 @@
 import axios from "axios";
+import { backendUrl } from "./backend";
 import type {
   TournamentSearchRequest,
   TournamentSearchResponse,
@@ -8,15 +9,11 @@ const KONAMI_API_URL =
   "https://cardgame-network.konami.net/mt/user/rest/tournament/EU/tournament_gsearch";
 const CORS_PROXY = "https://cors-anywhere.com/";
 
-const backendUrl = typeof import.meta.env.VITE_BACKEND_URL === "string"
-  ? import.meta.env.VITE_BACKEND_URL.replace(/\/$/, "")
-  : "";
-
 export async function searchTournaments(
   request: TournamentSearchRequest,
 ): Promise<TournamentSearchResponse> {
   // Prefer Laravel backend (serves cached JSON from public storage)
-  if (backendUrl) {
+  if (backendUrl !== null) {
     try {
       const response = await axios.get<TournamentSearchResponse>(
         `${backendUrl}/api/tournaments`,

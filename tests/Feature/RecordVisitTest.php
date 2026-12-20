@@ -60,6 +60,37 @@ class RecordVisitTest extends TestCase
         $this->assertNotSame($hashes[0], $hashes[3]);
     }
 
+    public function test_uses_netlify_client_ip_when_proxied_through_netlify(): void
+    {
+        // Two different visitors arriving through the same Netlify edge + nginx-proxy hop.
+        $this->visit(ip: '172.18.0.5', server: ['HTTP_X_NF_CLIENT_CONNECTION_IP' => '203.0.113.7']);
+        $this->visit(ip: '172.18.0.5', server: ['HTTP_X_NF_CLIENT_CONNECTION_IP' => '198.51.100.1']);
+        // The first visitor again, hitting the API directly.
+        $this->visit(ip: '203.0.113.7');
+
+        $hashes = DB::table('visits')->orderBy('id')->pluck('visitor_hash');
+        $this->assertNotSame($hashes[0], $hashes[1]);
+        $this->assertSame($hashes[0], $hashes[2]);
+    }
+
+    public function test_ignores_invalid_netlify_client_ip(): void
+    {
+        $this->visit(ip: '203.0.113.7', server: ['HTTP_X_NF_CLIENT_CONNECTION_IP' => 'not-an-ip']);
+        $this->visit(ip: '203.0.113.7');
+
+        $hashes = DB::table('visits')->orderBy('id')->pluck('visitor_hash');
+        $this->assertSame($hashes[0], $hashes[1]);
+    }
+
+    public function test_uses_forwarded_ip_from_the_servers_reverse_proxy(): void
+    {
+        $this->visit(ip: '172.18.0.5', server: ['HTTP_X_FORWARDED_FOR' => '203.0.113.7']);
+        $this->visit(ip: '203.0.113.7');
+
+        $hashes = DB::table('visits')->orderBy('id')->pluck('visitor_hash');
+        $this->assertSame($hashes[0], $hashes[1]);
+    }
+
     public function test_ignores_bots(): void
     {
         $this->visit(userAgent: self::GOOGLEBOT)->assertNoContent();
